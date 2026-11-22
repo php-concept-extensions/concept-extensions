@@ -3,6 +3,7 @@
 namespace Concept\Extensions\Config;
 
 use Concept\Extensions\Config\Contracts\ConfigInterface;
+use Concept\Extensions\Config\Exceptions\ConfigKeyNotFoundException;
 use Noodlehaus\ConfigInterface as NoodlehausConfigInterface;
 
 final class Config implements ConfigInterface
@@ -13,7 +14,15 @@ final class Config implements ConfigInterface
 
     public function get(string $key, mixed $default = null): mixed
     {
-        return $this->noodlehausConfig->get($key, $default);
+        if ($this->has($key)) {
+            return $this->noodlehausConfig->get($key);
+        }
+
+        if (func_num_args() >= 2) {
+            return $default;
+        }
+
+        throw ConfigKeyNotFoundException::forKey($key);
     }
 
     public function has(string $key): bool
@@ -26,51 +35,51 @@ final class Config implements ConfigInterface
         return $this->noodlehausConfig->all();
     }
 
-    public function getString(string $key, string $default = ''): string
+    public function getString(string $key, ?string $default = null): string
     {
-        $value = $this->get($key, $default);
+        $value = $this->value($key, $default);
         if (!is_scalar($value)) {
-            return $default;
+            return $default ?? '';
         }
 
         return (string) $value;
     }
 
-    public function getInt(string $key, int $default = 0): int
+    public function getInt(string $key, ?int $default = null): int
     {
-        $value = $this->get($key, $default);
+        $value = $this->value($key, $default);
         if (!is_numeric($value)) {
-            return $default;
+            return $default ?? 0;
         }
 
         return (int) $value;
     }
 
-    public function getBool(string $key, bool $default = false): bool
+    public function getBool(string $key, ?bool $default = null): bool
     {
-        $value = $this->get($key, $default);
+        $value = $this->value($key, $default);
         if ($value === null) {
-            return $default;
+            return $default ?? false;
         }
 
         return filter_var($value, FILTER_VALIDATE_BOOLEAN);
     }
 
-    public function getArray(string $key, array $default = []): array
+    public function getArray(string $key, ?array $default = null): array
     {
-        $value = $this->get($key, $default);
+        $value = $this->value($key, $default);
         if (!is_array($value)) {
-            return $default;
+            return $default ?? [];
         }
 
         return $value;
     }
 
     /**
-     * @param array<mixed> $default
+     * @param array<mixed>|null $default
      * @return list<string>
      */
-    public function getStringList(string $key, array $default = []): array
+    public function getStringList(string $key, ?array $default = null): array
     {
         $items = [];
         foreach ($this->getArray($key, $default) as $item) {
@@ -83,10 +92,10 @@ final class Config implements ConfigInterface
     }
 
     /**
-     * @param array<mixed> $default
+     * @param array<mixed>|null $default
      * @return array<string, string>
      */
-    public function getStringMap(string $key, array $default = []): array
+    public function getStringMap(string $key, ?array $default = null): array
     {
         $map = [];
         foreach ($this->getArray($key, $default) as $mapKey => $value) {
@@ -99,10 +108,10 @@ final class Config implements ConfigInterface
     }
 
     /**
-     * @param array<mixed> $default
+     * @param array<mixed>|null $default
      * @return list<class-string>
      */
-    public function getClassStringList(string $key, array $default = []): array
+    public function getClassStringList(string $key, ?array $default = null): array
     {
         $items = [];
         foreach ($this->getArray($key, $default) as $item) {
@@ -117,10 +126,10 @@ final class Config implements ConfigInterface
     /**
      * @template T of object
      * @param class-string<T> $class
-     * @param array<mixed> $default
+     * @param array<mixed>|null $default
      * @return list<class-string<T>>
      */
-    public function getClassList(string $key, string $class, array $default = []): array
+    public function getClassList(string $key, string $class, ?array $default = null): array
     {
         $items = [];
         foreach ($this->getArray($key, $default) as $item) {
@@ -135,10 +144,10 @@ final class Config implements ConfigInterface
     /**
      * @template T of object
      * @param class-string<T> $class
-     * @param array<mixed> $default
+     * @param array<mixed>|null $default
      * @return array<string, class-string<T>>
      */
-    public function getClassMap(string $key, string $class, array $default = []): array
+    public function getClassMap(string $key, string $class, ?array $default = null): array
     {
         $map = [];
         foreach ($this->getArray($key, $default) as $mapKey => $value) {
@@ -148,5 +157,19 @@ final class Config implements ConfigInterface
         }
 
         return $map;
+    }
+
+    /** null $default = required key. */
+    private function value(string $key, mixed $default): mixed
+    {
+        if ($this->has($key)) {
+            return $this->noodlehausConfig->get($key);
+        }
+
+        if ($default !== null) {
+            return $default;
+        }
+
+        throw ConfigKeyNotFoundException::forKey($key);
     }
 }
