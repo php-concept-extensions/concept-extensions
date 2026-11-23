@@ -10,7 +10,7 @@
     },
     "require": {
         "php": "^8.4",
-        "php-concept/extension-http": "^1.0",
+        "php-concept/extension-http": "^3.0",
         "league/container": "^5.1",
         "psr/http-message": "^2.0",
         "psr/http-server-middleware": "^1.0"

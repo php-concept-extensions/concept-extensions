@@ -10,7 +10,7 @@
     },
     "require": {
         "php": "^8.4",
-        "php-concept/extension-event": "^1.0",
+        "php-concept/extension-event": "^3.0",
         "hassankhan/config": "^3.2",
         "league/container": "^5.1",
         "psr/event-dispatcher": "^1.0",
