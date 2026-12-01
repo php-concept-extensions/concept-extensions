@@ -21,6 +21,7 @@ final class ComponentRegistryTest extends TestCase
         $this->assertSame(['StubProvider'], $registry->providers());
         $this->assertSame(['StubSeeder'], $registry->seeders());
         $this->assertSame(['/migrations/stub'], $registry->migrationPaths());
+        $this->assertSame(['/config/stub.php'], $registry->configPaths());
         $this->assertSame(['StubCommand'], $registry->commands());
         $this->assertSame(['StubExtension'], $registry->viewExtensions());
         $this->assertSame(['stub' => '/views/stub'], $registry->viewPaths());

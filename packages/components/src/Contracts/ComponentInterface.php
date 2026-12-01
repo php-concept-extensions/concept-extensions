@@ -52,6 +52,14 @@ interface ComponentInterface
     public function migrationPaths(): array;
 
     /**
+     * Default config files shipped with the component (absolute filesystem paths).
+     * Merged into the application Config before component providers boot.
+     *
+     * @return list<string>
+     */
+    public function configPaths(): array;
+
+    /**
      * @return array<string, string> source path => target path (absolute filesystem paths)
      */
     public function assets(): array;

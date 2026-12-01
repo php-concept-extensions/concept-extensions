@@ -6,6 +6,7 @@ use Closure;
 use Concept\Extensions\Components\Contracts\ComponentInterface;
 use Concept\Extensions\Components\Events\ComponentRegistered;
 use Concept\Extensions\Components\Events\ComponentRoutesRegistered;
+use Concept\Extensions\Config\Contracts\ConfigInterface;
 use Concept\Extensions\Event\Events\ExtensionAwakened;
 use Concept\Extensions\Event\Support\EventDispatcherResolver;
 use League\Container\ServiceProvider\AbstractServiceProvider;
@@ -59,6 +60,12 @@ final class ComponentsServiceProvider extends AbstractServiceProvider implements
         $container = $this->getContainer();
         /** @var ComponentRegistry $registry */
         $registry = $container->get(ComponentRegistry::class);
+
+        if ($container->has(ConfigInterface::class)) {
+            /** @var ConfigInterface $config */
+            $config = $container->get(ConfigInterface::class);
+            (new ComponentConfigLoader($config))->load($registry->configPaths());
+        }
 
         $this->registerComponentProviders($registry);
 

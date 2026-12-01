@@ -112,6 +112,20 @@ final class ComponentRegistry
     }
 
     /**
+     * @return list<string> absolute filesystem paths to component default config files
+     */
+    public function configPaths(): array
+    {
+        $paths = [];
+
+        foreach ($this->components() as $component) {
+            $paths = array_merge($paths, $component->configPaths());
+        }
+
+        return $paths;
+    }
+
+    /**
      * @return list<class-string<Command>>
      */
     public function commands(): array

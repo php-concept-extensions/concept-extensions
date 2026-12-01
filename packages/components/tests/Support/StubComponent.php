@@ -66,6 +66,11 @@ final class StubComponent implements ComponentInterface
         return ['/migrations/stub'];
     }
 
+    public function configPaths(): array
+    {
+        return ['/config/stub.php'];
+    }
+
     public function assets(): array
     {
         return ['/src/assets' => '/public/assets'];
