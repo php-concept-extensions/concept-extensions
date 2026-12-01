@@ -165,4 +165,46 @@ final class ConfigTest extends TestCase
             $this->config->getClassMap('handlers', Exception::class),
         );
     }
+
+    public function testMergeDefaultsUsesShallowMergeWithExistingWinning(): void
+    {
+        $config = new Config(new ArrayConfig([
+            'component' => [
+                'health' => [
+                    'checks' => ['AppCheck'],
+                ],
+            ],
+        ]));
+
+        $config->mergeDefaults([
+            'component' => [
+                'health' => [
+                    'checks' => ['PackageCheckA', 'PackageCheckB'],
+                    'timeout' => 5,
+                ],
+            ],
+            'only_package' => true,
+        ]);
+
+        $this->assertSame(['AppCheck'], $config->getArray('component')['health']['checks']);
+        $this->assertTrue($config->getBool('only_package'));
+    }
+
+    public function testMergeDefaultsSetsMissingTopLevelKeys(): void
+    {
+        $config = new Config(new ArrayConfig([]));
+
+        $config->mergeDefaults([
+            'component' => [
+                'health' => [
+                    'checks' => ['PackageCheck'],
+                ],
+            ],
+        ]);
+
+        $this->assertSame(
+            ['PackageCheck'],
+            $config->getArray('component')['health']['checks'],
+        );
+    }
 }

@@ -159,6 +159,31 @@ final class Config implements ConfigInterface
         return $map;
     }
 
+    /**
+     * @param array<string, mixed> $defaults
+     */
+    public function mergeDefaults(array $defaults): void
+    {
+        foreach ($defaults as $key => $value) {
+            if ($key === '') {
+                continue;
+            }
+
+            if (!$this->has($key)) {
+                $this->noodlehausConfig->set($key, $value);
+
+                continue;
+            }
+
+            $existing = $this->noodlehausConfig->get($key);
+            if (is_array($value) && is_array($existing)) {
+                /** @var array<int|string, mixed> $value */
+                /** @var array<int|string, mixed> $existing */
+                $this->noodlehausConfig->set($key, array_merge($value, $existing));
+            }
+        }
+    }
+
     /** null $default = required key. */
     private function value(string $key, mixed $default): mixed
     {

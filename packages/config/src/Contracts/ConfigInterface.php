@@ -64,4 +64,12 @@ interface ConfigInterface
      * @return array<string, class-string<T>>
      */
     public function getClassMap(string $key, string $class, ?array $default = null): array;
+
+    /**
+     * Merge package defaults (Laravel mergeConfigFrom semantics).
+     * Per top-level key: array_merge(defaults, existing) — existing values win; list keys replaced wholesale.
+     *
+     * @param array<string, mixed> $defaults
+     */
+    public function mergeDefaults(array $defaults): void;
 }
