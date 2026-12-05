@@ -2,7 +2,7 @@
 
 namespace Tests\Unit;
 
-use Concept\Extensions\ConsoleSymfony\DisabledCommand;
+use Concept\Extensions\ConsoleSymfony\Commands\DisabledCommand;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
@@ -14,7 +14,7 @@ final class DisabledCommandTest extends TestCase
     {
         $command = new DisabledCommand(SampleConsoleCommand::class, 'missing dependency');
 
-        $this->assertSame(SampleConsoleCommand::COMMAND_NAME, $command->getName());
+        $this->assertSame('sample:run', $command->getName());
     }
 
     public function testUsesUnknownNameWhenTargetClassMissing(): void

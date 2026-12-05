@@ -1,8 +1,8 @@
 <?php declare(strict_types=1);
 
-namespace Concept\Extensions\ConsoleSymfony;
+namespace Concept\Extensions\ConsoleSymfony\Commands;
 
-use ReflectionClass;
+use Concept\Extensions\ConsoleSymfony\Support\AsCommandMetadata;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
@@ -11,7 +11,6 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 final class DisabledCommand extends Command
 {
     private const string UNKNOWN_COMMAND_NAME = 'unknown';
-    private const string TARGET_COMMAND_NAME_CONSTANT = 'COMMAND_NAME';
     private const string DESCRIPTION = '<fg=red>!!! WARNING: This command is disabled (possible missing dependencies). Run command to see details. !!!</>';
     private const string TITLE_PREFIX = 'Command Disabled: ';
     private const string WARNING_MISSING_DEPENDENCIES = 'This command cannot be executed because its dependencies are not met.';
@@ -23,13 +22,9 @@ final class DisabledCommand extends Command
         private readonly string $fullClassName,
         private readonly string $errorMessage,
     ) {
-        $name = self::UNKNOWN_COMMAND_NAME;
-        if (class_exists($this->fullClassName)) {
-            $reflection = new ReflectionClass($this->fullClassName);
-            $name = $reflection->getConstant(self::TARGET_COMMAND_NAME_CONSTANT) ?: self::UNKNOWN_COMMAND_NAME;
-        }
+        $meta = AsCommandMetadata::tryFrom($this->fullClassName);
 
-        parent::__construct(is_scalar($name) ? (string) $name : self::UNKNOWN_COMMAND_NAME);
+        parent::__construct($meta !== null ? $meta->name : self::UNKNOWN_COMMAND_NAME);
 
         $this->setDescription(self::DESCRIPTION);
     }

@@ -4,6 +4,7 @@ namespace Concept\Extensions\ConsoleSymfony;
 
 use Closure;
 use Concept\Extensions\ConsoleSymfony\Logging\CommandLifecycleListener;
+use Concept\Extensions\ConsoleSymfony\Support\LazyCommandFactory;
 use Concept\Extensions\Event\Events\ExtensionAwakened;
 use Concept\Extensions\Event\Support\EventDispatcherResolver;
 use Concept\Support\FactoryResolver;
@@ -12,7 +13,6 @@ use Psr\Log\LoggerInterface;
 use Symfony\Component\Console\Application as ConsoleApplication;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\EventDispatcher\EventDispatcher;
-use Throwable;
 
 class ConsoleSymfonyServiceProvider extends AbstractServiceProvider
 {
@@ -76,14 +76,10 @@ class ConsoleSymfonyServiceProvider extends AbstractServiceProvider
 
     private function addConsoleCommands(ConsoleApplication $consoleApplication, \Psr\Container\ContainerInterface $container): void
     {
+        $commands = new LazyCommandFactory($container);
+
         foreach ($this->commands as $className) {
-            try {
-                /** @var Command $commandInstance */
-                $commandInstance = $container->get($className);
-                $consoleApplication->addCommand($commandInstance);
-            } catch (Throwable $e) {
-                $consoleApplication->addCommand(new DisabledCommand($className, $e->getMessage()));
-            }
+            $consoleApplication->addCommand($commands->create($className));
         }
     }
 }

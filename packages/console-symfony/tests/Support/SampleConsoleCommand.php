@@ -2,18 +2,15 @@
 
 namespace Tests\Support;
 
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Input\InputInterface;
+use Symfony\Component\Console\Output\OutputInterface;
 
+#[AsCommand(name: 'sample:run')]
 final class SampleConsoleCommand extends Command
 {
-    public const string COMMAND_NAME = 'sample:run';
-
-    protected function configure(): void
-    {
-        $this->setName(self::COMMAND_NAME);
-    }
-
-    protected function execute(\Symfony\Component\Console\Input\InputInterface $input, \Symfony\Component\Console\Output\OutputInterface $output): int
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         return Command::SUCCESS;
     }
